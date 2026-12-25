@@ -122,6 +122,12 @@ jobs:
           # Record the (layer, datatype) for both metals in tt-spec.md and only then
           # trust the 13/68, 13/69 gate as a PDN-regression tripwire.
 
+          for pdk in ihp-sg13cmos5l; do
+            grep -A4 "^SITE" $PDK_ROOT/$pdk/libs.ref/${pdk#ihp-}_stdcell/lef/${pdk#ihp-}_stdcell.lef | head -6
+            grep -nE "FP_PDN|PDN_(V|H)(WIDTH|PITCH|OFFSET)" \
+              $PDK_ROOT/$pdk/libs.tech/librelane/config.tcl
+          done
+
           echo "🚀 Native macro hardening..."
 
           # Execute make exactly once and record the numeric status code
