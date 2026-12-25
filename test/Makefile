@@ -24,6 +24,13 @@ ifneq ($(wildcard $(RAW_PDK_CELLS)),)
 endif
 
 # =========================================================================
+# PRECISE SYSTEMVERILOG EXTENSION SCAN FIX
+# This explicitly forces Icarus to search for and parse '.v' files 
+# when scanning your test directories, ensuring 'tb.v' is discovered!
+# =========================================================================
+COMPILE_ARGS += -Y .v
+
+# =========================================================================
 # COMMON SOURCE LIST — both simulators get the same RTL sources.
 # =========================================================================
 ifneq ($(GATES),yes)
@@ -56,7 +63,7 @@ ifeq ($(SIM),verilator)
     COMPILE_ARGS += -Wno-fatal -Wno-UNOPTFLAT -Wno-BLKANDNBLK -Wno-MODDUP
 else ifeq ($(SIM),icarus)
     COMPILE_ARGS += -DFUNCTIONAL -gno-specify -Ttyp
-    COMPILE_ARGS += -Y .v
+    #COMPILE_ARGS += -Y .v
 endif
 
 # Allow sharing configuration between design and testbench via `include`:
