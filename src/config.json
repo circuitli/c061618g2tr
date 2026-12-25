@@ -106,7 +106,7 @@
 
   "pdk::ihp-sg13cmos5l": {
     "VERILOG_DEFINES": [ "IHP_SG13CMOS5L" ],
-    "macro_x\": 22.08,": null,
+    "macro_x": 22.08,
     "macro_y": 102.06,
     "macro_height": "expr::(3.78 * 12)",
     "MACROS": {
