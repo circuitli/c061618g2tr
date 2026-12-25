@@ -156,6 +156,14 @@ jobs:
           echo "=== SEARCHING FOR MAGIC DRC LOGS ==="
           find . -name "*.magic.drc" -exec echo "--- FILE: {} ---" \; -exec head -n 50 {} \;
 
+          echo "=== GEOMETRY CHECK ==="
+          # What the PDK says the followpin pitch is:
+          grep -B2 -A8 "LAYER Metal1" \
+            $PDK_ROOT/ihp-sg13cmos5l/libs.tech/openroad/ihp-sg13cmos5l.tech.lef | grep -i pitch
+          grep -A3 "USE POWER\|USE GROUND" \
+            $PDK_ROOT/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdcell.lef | head -30
+          find . -name "openroad-pdn.log" -exec echo "--- FILE: {} ---" \; -exec head -n 50 {} \;
+
       - name: Upload LVS & DRC Logs
         if: always()
         uses: actions/upload-artifact@v7
