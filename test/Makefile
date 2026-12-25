@@ -37,7 +37,7 @@ ifneq ($(GATES),yes)
     SIM_BUILD = sim_build/rtl
 
     VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
-    VERILOG_SOURCES += $(wildcard $(PWD)/../macros/nl/*.v)
+    VERILOG_SOURCES += $(wildcard $(PWD)/../$(MACROS_DIR)/nl/*.v)
 
     # Only add the cell lib if it was actually produced above
     ifneq ($(wildcard $(CLEAN_LOCAL_CELLS)),)
@@ -47,7 +47,7 @@ else
     SIM_BUILD = sim_build/gl
     COMPILE_ARGS += -DGL_TEST -DFUNCTIONAL -DSIM
     VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
-    VERILOG_SOURCES += $(wildcard $(PWD)/../macros/nl/*.v)
+    VERILOG_SOURCES += $(wildcard $(PWD)/../$(MACROS_DIR)/nl/*.v)
     # Newer PDK versions ship the UDP (user-defined primitive) models in a separate file
     VERILOG_SOURCES += $(wildcard $(PDK_LIBS_REF)/$(PDK_CELL_PREFIX)_stdcell/verilog/$(PDK_CELL_PREFIX)_udp.v)
     VERILOG_SOURCES += $(RAW_PDK_CELLS)
