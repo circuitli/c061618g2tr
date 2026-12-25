@@ -122,10 +122,34 @@ jobs:
           # Record the (layer, datatype) for both metals in tt-spec.md and only then
           # trust the 13/68, 13/69 gate as a PDN-regression tripwire.
 
-          for pdk in ihp-sg13cmos5l; do
-            grep -A4 "^SITE" $PDK_ROOT/$pdk/libs.ref/${pdk#ihp-}_stdcell/lef/${pdk#ihp-}_stdcell.lef | head -6
-            grep -nE "FP_PDN|PDN_(V|H)(WIDTH|PITCH|OFFSET)" \
-              $PDK_ROOT/$pdk/libs.tech/librelane/config.tcl
+          # Iterate over whatever PDKs are actually installed at PDK_ROOT — no hardcoded list.
+          for pdk_path in "$PDK_ROOT"/*/; do
+            pdk=$(basename "$pdk_path")
+            # Derive the stdcell library name per family
+            case "$pdk" in
+              ihp-*)     CELL_PREFIX="${pdk#ihp-}" ;;                     # sg13g2 / sg13cmos5l
+              gf180mcuD) CELL_PREFIX="gf180mcu_fd_sc_mcu7t5v0" ;;
+              *)         CELL_PREFIX="$pdk" ;;
+            esac
+            STDCELL_LEF="$PDK_ROOT/$pdk/libs.ref/$CELL_PREFIX\_stdcell/lef/$CELL_PREFIX\_stdcell.lef"
+
+            echo "=== $pdk ==="
+            echo "--- SITE (row geometry) ---"
+            if [ -f "$STDCELL_LEF" ]; then
+              grep -A4 "^SITE" "$STDCELL_LEF" | head -6
+            else
+              echo "::warning::stdcell LEF not at $STDCELL_LEF — searching:"
+              find "$PDK_ROOT/$pdk/libs.ref" -name "*.lef" 2>/dev/null | grep -i stdcell | head
+            fi
+
+            echo "--- PDN defaults in librelane config.tcl ---"
+            CFG="$PDK_ROOT/$pdk/libs.tech/librelane/config.tcl"
+            if [ -f "$CFG" ]; then
+              grep -nE "FP_PDN|PDN_(V|H)(WIDTH|PITCH|OFFSET)" "$CFG"
+            else
+              echo "::warning::config.tcl not at $CFG — searching:"
+              find "$PDK_ROOT/$pdk/libs.tech" -name "config.tcl" 2>/dev/null | head
+            fi
           done
 
           echo "🚀 Native macro hardening..."
@@ -186,8 +210,8 @@ jobs:
           [ -f "$G2_LEF" ] && grep -B3 -A8 "USE POWER" "$G2_LEF" | head -40 \
             || echo "(ihp-sg13g2 not cloned at this PDK_ROOT — reference skipped)"
 
-          echo "=== pdn_cfg.tcl (overrides config.json — top suspect) ==="
-          cat pdn_cfg.tcl 2>/dev/null || find . -maxdepth 3 -name "pdn_cfg.tcl" -not -path "./pdk/*" -exec cat {} \;
+          #echo "=== pdn_cfg.tcl (overrides config.json — top suspect) ==="
+          #cat pdn_cfg.tcl 2>/dev/null || find . -maxdepth 3 -name "pdn_cfg.tcl" -not -path "./pdk/*" -exec cat {} \;
 
           echo "=== PDN run log: pitch/offset/grid actually used ==="
           find . -path ./pdk -prune -o \( -name "*pdn*.log" -o -name "*pdn*.rpt" \) -print | head
