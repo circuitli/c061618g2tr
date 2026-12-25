@@ -81,6 +81,36 @@
     "RUN_HEURISTIC_DIODE_INSERTION": true
   },
 
+  "pdk::ihp-sg13cmos5l": {
+    "VERILOG_DEFINES": [ "IHP_SG13CMOS5L" ],
+    "LVS_IGNORE_CELLS": [
+      "sg13cmos5l_fill_1",
+      "sg13cmos5l_fill_2",
+      "sg13cmos5l_fill_4",
+      "sg13cmos5l_decap_4",
+      "sg13cmos5l_decap_8"
+    ],
+    "VDD_NETS": [ "vdd" ],
+    "GND_NETS": [ "vss" ],
+
+    "FP_CORE_UTIL": 55,
+    "PL_TARGET_DENSITY_PCT": 65,
+    "DIE_AREA": [ 0.0, 0.0, 132.48, 37.80 ],
+    "CORE_AREA": [ 0.0, 0.0, 132.48, 37.80 ],
+
+    "RT_MAX_LAYER": "Metal3",
+    "PDN_RAIL_LAYER": "Metal1",
+    "PDN_VERTICAL_LAYER": "Metal4",
+    "PDN_HORIZONTAL_LAYER": "Metal3",
+    "PDN_VWIDTH": 2.1,
+
+    "RUN_TAP_ENDCAP_INSERTION": true,
+    "FP_TAPCELL_DIST": 60,
+
+    "RUN_ANTENNA_REPAIR": true,
+    "RUN_HEURISTIC_DIODE_INSERTION": true
+  },
+
   "pdk::sky130*": {
     "VERILOG_DEFINES": [ "SKY130" ],
     "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
