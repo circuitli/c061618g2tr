@@ -102,7 +102,15 @@
     "PDN_RAIL_LAYER": "Metal1",
     "PDN_VERTICAL_LAYER": "Metal4",
     "PDN_HORIZONTAL_LAYER": "Metal3",
-    "PDN_VWIDTH": 2.1,
+
+    "PDN_HWIDTH": 0.48,
+    "PDN_HSPACING": 0.48,
+    "PDN_HOFFSET": 3.78,
+    "PDN_HPITCH": 7.56,
+    "PDN_VWIDTH": 0.48,
+    "PDN_VSPACING": 0.48,
+    "PDN_VOFFSET": 10.78,
+    "PDN_VPITCH": 22.26,
 
     "RUN_TAP_ENDCAP_INSERTION": true,
     "FP_TAPCELL_DIST": 60,
