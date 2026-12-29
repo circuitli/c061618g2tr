@@ -30,14 +30,16 @@
 `default_nettype none
 
 module c061618g2tr (
-    input  wire [7:0] ui_in,    // Dedicated hardware inputs
-    output wire [7:0] uo_out,   // Dedicated hardware outputs
-    input  wire [7:0] uio_in,   // Bidirectional bus input network
-    (* keep = "yes" *) output wire [7:0] uio_out,  // Bidirectional bus output network
-    (* keep = "yes" *) output wire [7:0] uio_oe,   // Safe output enablement bus mapping
-    input  wire [0:0] ena,      // Tiny Tapeout macro block enable signal
-    input  wire [0:0] clk,      // System clock injected for wrapper compliance
-    input  wire [0:0] rst_n     // Active-low system reset
+    /* verilator lint_off UNUSEDSIGNAL */
+    input  wire        clk,      // Part of the strict wrapper standard!
+    /* verilator lint_on UNUSEDSIGNAL */
+    input  wire        rst_n,    // Part of the strict wrapper standard!
+    input  wire  [7:0] ui_in,    // Dedicated hardware inputs
+    output wire  [7:0] uo_out,   // Dedicated hardware outputs
+    input  wire  [7:0] uio_in,   // Bidirectional bus input network
+    (* keep = "true" *) output wire  [7:0] uio_out,  // Bidirectional bus output network
+    (* keep = "true" *) output wire  [7:0] uio_oe,   // Safe output enablement bus mapping
+    input  wire        ena       // Tiny Tapeout macro environment block enable signal
 );
 
     wire [7:0] uo_out1, uo_out2, uo_out3;   // Dedicated hardware outputs
@@ -123,14 +125,30 @@ module c061618g2tr (
 
 endmodule
 
-module tt_um_c061618g2tr_bypass (input wire [7:0] ui_in, output wire [7:0] uo_out, input wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe, input wire ena, clk, rst_n);
-    (* dont_touch = "yes" *)
+module tt_um_c061618g2tr_bypass (
+    input  wire [7:0] ui_in,    // Dedicated hardware inputs
+    output wire [7:0] uo_out,   // Dedicated hardware outputs
+    input  wire [7:0] uio_in,   // Bidirectional bus input network
+    (* keep = "true" *) output wire [7:0] uio_out,  // Bidirectional bus output network
+    (* keep = "true" *) output wire [7:0] uio_oe,   // Safe output enablement bus mapping
+    input  wire [0:0] ena,      // Tiny Tapeout macro block enable signal
+    input  wire [0:0] clk,      // System clock injected for wrapper compliance
+    input  wire [0:0] rst_n     // Active-low system reset
+);
+    // =========================================================================
+    // 2. CORE HIERARCHICAL INSTANTIATION
+    // =========================================================================
+    (* keep_hierarchy = "TRUE" *) 
     c061618g2tr actual_design (
-        .clk   (clk),
-        .rst_n (rst_n),
-        .ena   (ena),
-        .*
-    ); 
+        .clk     (clk),
+        .rst_n   (rst_n),
+        .ui_in   (ui_in),
+        .uo_out  (uo_out),
+        .uio_in  (uio_in),
+        .uio_out (uio_out),
+        .uio_oe  (uio_oe),
+        .ena     (ena)
+    );
 endmodule
 
 `default_nettype wire
