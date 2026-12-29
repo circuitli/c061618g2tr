@@ -59,7 +59,7 @@ if { $::env(PDN_ENABLE_RAILS) == 1 } {
         -grid stdcell_grid \
         -layer Metal2 \
         -width 0.48 \
-        -pitch 12.5 -offset 3.0    ;# stripes at 3.0, 15.5, 28.0, 40.5... — 3.0/15.5 sit left of the macro
+        -pitch 12.5 -offset 3.0 \
         -starts_with POWER
 
     add_pdn_connect \
