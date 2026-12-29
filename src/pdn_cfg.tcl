@@ -60,7 +60,8 @@ if { $::env(PDN_ENABLE_RAILS) == 1 } {
         -layer Metal2 \
         -width 0.48 \
         -pitch 12.5 -offset 3.0 \
-        -starts_with POWER
+        -starts_with POWER \
+        -extend_to_core_ring
 
     add_pdn_connect \
         -grid stdcell_grid \
