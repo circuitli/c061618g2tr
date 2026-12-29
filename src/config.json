@@ -158,6 +158,9 @@
       "sg13cmos5l_decap_8"
     ],
 
+    "PDN_VSPACING": 2.1,
+    "PDN_VOFFSET": 38.4,
+
     "PDN_SKIPTRIM": false,
 
     "_FP_TAPCELL_DIST": 60,
