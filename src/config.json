@@ -67,6 +67,7 @@
       "actual_design/u_c061618g2_2 VPWR VGND vdd vss",
       "actual_design/u_c061618g2_3 VPWR VGND vdd vss"
     ],
+    "PDN_CORE_RING": false,
 
     "PDN_HWIDTH": 0.96,
     "PDN_HSPACING": 0.96,
@@ -141,6 +142,7 @@
       "actual_design/u_c061618g2_2 VPWR VGND vdd vss",
       "actual_design/u_c061618g2_3 VPWR VGND vdd vss"
     ],
+    "PDN_CORE_RING": true,
 
     "LVS_FLATTEN_CELLS": [],
     "LVS_IGNORE_CELLS": [
@@ -192,7 +194,6 @@
     "STD_CELL_LIBRARY": "gf180mcu_fd_sc_mcu7t5v0"
   },
 
-  "PDN_CORE_RING": false,
   "PDN_ENABLE_RAILS": true,
   "_PDN_ENABLE_MACROS_GRID": false,
   "_PDN_CONNECT_MACROS_TO_GRID": true,
