@@ -10,6 +10,9 @@
 # Based on librelane's default pdn_cfg.tcl.
 #source $::env(DESIGN_DIR)/extra_config.tcl
 
+set vdd_net [lindex $::env(VDD_NETS) 0]
+set gnd_net [lindex $::env(GND_NETS) 0]
+
 source $::env(SCRIPTS_DIR)/openroad/common/set_global_connections.tcl
 set_global_connections
 
@@ -17,11 +20,11 @@ set_global_connections
 # EXPLICIT TINY TAPEOUT TO IHP PDK NET BRIDGING
 # =============================================================================
 # 1. Connect standard logic cell rows to the TT Top-Level Nets
-add_global_connection -net $::env(VDD_NET) -inst_pattern .* -pin_pattern {vdd|VDD|VPWR|vpwr}
-add_global_connection -net $::env(GND_NET) -inst_pattern .* -pin_pattern {vss|VSS|VGND|vgnd}
+add_global_connection -net $vdd_net -inst_pattern .* -pin_pattern {vdd|VDD|VPWR|vpwr}
+add_global_connection -net $gnd_net -inst_pattern .* -pin_pattern {vss|VSS|VGND|vgnd}
 
 # =============================================================================
-set_voltage_domain -name CORE -power $::env(VDD_NET) -ground $::env(GND_NET) 
+set_voltage_domain -name CORE -power $vdd_net -ground $gnd_net
 
 # =========================================================================
 # STANDARD CELL POWER GRID CONFIGURATION
