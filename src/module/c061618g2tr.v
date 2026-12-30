@@ -128,17 +128,11 @@ module tt_um_c061618g2tr_bypass (
     input  wire [0:0] clk,      // System clock injected for wrapper compliance
     input  wire [0:0] rst_n     // Active-low system reset
 );
-  
-    // Undriven wires — no ports, so tt_tool's port check passes.
-    // At hardening, add_global_connection + the PDN grid claim them.
-    wire VPWR, VGND;
-
-     // =========================================================================
+    // =========================================================================
     // 2. CORE HIERARCHICAL INSTANTIATION
     // =========================================================================
     (* keep_hierarchy = "TRUE" *) 
     c061618g2tr actual_design (.*);
-
 endmodule
 
 `default_nettype wire
