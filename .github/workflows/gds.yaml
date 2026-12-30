@@ -160,17 +160,19 @@ jobs:
           gh api "repos/librelane/librelane/git/trees/3.1.0?recursive=1" \
             --jq '.tree[].path' | grep -iE 'macro|state' 
 
-          # Macro step definitions (views per file type live here):
-          gh api "repos/librelane/librelane/contents/librelane/steps/common_variables.py?ref=3.1.0" \
-            -H "Accept: application/vnd.github.raw" > /tmp/ll_vars.py || true
-          grep -n -iE 'MACRO|gds|lef|spef|pnl|lib' /tmp/ll_vars.py || true
+          gh api "repos/librelane/librelane/contents/librelane/state/design_format.py?ref=3.1.0" \
+            -H "Accept: application/vnd.github.raw" > /tmp/ll_df.py || true
+          echo "=== design_format.py ==="
+          grep -n -B2 -A8 -iE 'macro|spef|pnl' /tmp/ll_df.py || true
 
-          # State schema (where MACROS dict is typed):
-          gh api "repos/librelane/librelane/contents/librelane/state.py?ref=3.1.0" \
+          gh api "repos/librelane/librelane/contents/librelane/state/state.py?ref=3.1.0" \
             -H "Accept: application/vnd.github.raw" > /tmp/ll_state.py || true
-          echo "=== Schema ==="
+          echo "=== state.py ==="
           grep -n -B3 -A15 'MACROS' /tmp/ll_state.py || true
-          grep -n -B5 -A20 'spef' /tmp/ll_config.py
+
+          echo "=== using_macros.md (canonical view keys) ==="
+          gh api "repos/librelane/librelane/contents/docs/source/usage/using_macros.md?ref=3.1.0" \
+            -H "Accept: application/vnd.github.raw" | grep -n -iE 'MACRO_|views|spef|pnl|lib|gds|lef' | head -n 40 || true
 
   pdk-drift-check:
     needs: gds
