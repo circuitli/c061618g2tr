@@ -136,10 +136,10 @@
       }
     },
     "RT_MAX_LAYER": "Metal4",
-    "_PDN_MACRO_CONNECTIONS": [
-      "actual_design/u_c061618g2_1 VPWR VGND vdd vss",
-      "actual_design/u_c061618g2_2 VPWR VGND vdd vss",
-      "actual_design/u_c061618g2_3 VPWR VGND vdd vss"
+    "PDN_MACRO_CONNECTIONS": [
+      [ "actual_design.u_c061618g2_1", "VPWR", "VGND", "VPWR", "VGND" ],
+      [ "actual_design.u_c061618g2_2", "VPWR", "VGND", "VPWR", "VGND" ],
+      [ "actual_design.u_c061618g2_3", "VPWR", "VGND", "VPWR", "VGND" ]
     ],
     "_PDN_CORE_RING": true,
 
