@@ -65,7 +65,7 @@ if { $::env(PDN_ENABLE_RAILS) == 1 } {
     -layers "$::env(PDN_HORIZONTAL_LAYER) $::env(PDN_VERTICAL_LAYER)" 
 
 # =========================================================================
-# SRAM MACRO POWER GRID CONNECTION
+# MACRO POWER GRID CONNECTION
 # =========================================================================
 # Configures the macro-grid routine loop to capture your macro block boundaries.
 # Steps down dynamically through the alternating parameters to reach the micro-core tracks.

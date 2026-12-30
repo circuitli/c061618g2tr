@@ -21,7 +21,7 @@
 
   "FALLBACK_SDC": "src/mmu_constraints.sdc",
 
-  "_PDN_CFG": "dir::pdn_cfg.tcl",
+  "PDN_CFG": "dir::pdn_cfg.tcl",
 
   "VDD_NETS": [ "VPWR" ],
   "GND_NETS": [ "VGND" ],
@@ -363,7 +363,7 @@
   "RUN_CTS": 0,
 
   "//": "Don't generate power rings",
-  "PDN_MULTILAYER": 1,
+  "PDN_MULTILAYER": 0,
 
   "//": "MAGIC_DEF_LABELS may cause issues with LVS",
   "MAGIC_DEF_LABELS": 0
