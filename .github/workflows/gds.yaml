@@ -110,8 +110,8 @@ jobs:
              && [ -n "$(ls -A macros/ 2>/dev/null)" ]; then
             echo "Loaded precompiled macros:"
             ls -R macros/
-            grep -n 'VPWR\|VGND\|vdd\|VDD\|vss\|VSS' macros/pnl/c061618g2.pnl.v | head
-            grep -E '^\s*PIN (VPWR|VGND|vdd|vss)' macros/lef/c061618g2.lef
+            #grep -n 'VPWR\|VGND\|vdd\|VDD\|vss\|VSS' macros/pnl/*.pnl.v | head
+            #grep -E '^\s*PIN (VPWR|VGND|vdd|vss)' macros/lef/*.lef
           else
             echo "::notice::'precompiled-macros' not available — continuing without macros."
             rm -rf macros/
