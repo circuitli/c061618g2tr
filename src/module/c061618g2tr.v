@@ -131,7 +131,7 @@ module tt_um_c061618g2tr_bypass (
     // =========================================================================
     // 2. CORE HIERARCHICAL INSTANTIATION
     // =========================================================================
-    (* keep_hierarchy = "TRUE" *) 
+    (* flatten *) 
     c061618g2tr actual_design (.*);
 endmodule
 
