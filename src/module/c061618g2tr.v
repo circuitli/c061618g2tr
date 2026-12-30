@@ -59,6 +59,7 @@ module c061618g2tr (
         .uio_out (uio_out1),
         .uio_oe  (uio_oe1),
         .ena     (ena)
+      , .VPWR(VPWR), .VGND(VGND)
     );
 
     (* dont_touch = "yes" *) 
@@ -71,6 +72,7 @@ module c061618g2tr (
         .uio_out (uio_out2),
         .uio_oe  (uio_oe2),
         .ena     (ena)
+      , .VPWR(VPWR), .VGND(VGND)
     );
 
     (* dont_touch = "yes" *) 
@@ -83,6 +85,7 @@ module c061618g2tr (
         .uio_out (uio_out3),
         .uio_oe  (uio_oe3),
         .ena     (ena)
+      , .VPWR(VPWR), .VGND(VGND)
     );
 
     // =========================================================================
