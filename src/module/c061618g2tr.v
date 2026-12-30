@@ -40,10 +40,12 @@ module c061618g2tr (
     (* keep = "true" *) output wire  [7:0] uio_out,  // Bidirectional bus output network
     (* keep = "true" *) output wire  [7:0] uio_oe,   // Safe output enablement bus mapping
     input  wire        ena       // Tiny Tapeout macro environment block enable signal
-  , input  wire VPWR,   // power, tied by wrapper/flow; unused in sim
-    input  wire VGND    // ground, tied by wrapper/flow; unused in sim
+  //, input  wire VPWR,   // power, tied by wrapper/flow; unused in sim
+  //  input  wire VGND    // ground, tied by wrapper/flow; unused in sim
 );
-    //wire VPWR, VGND;  // claimed by global connections + PDN at hardening
+    /* verilator lint_off UNDRIVEN */
+    wire VPWR, VGND;   // local only — undriven, flow-claimed
+    /* verilator lint_on UNDRIVEN */
 
     wire [7:0] uo_out1, uo_out2, uo_out3;   // Dedicated hardware outputs
     wire [7:0] uio_out1, uio_out2, uio_out3;  // Bidirectional bus output network
