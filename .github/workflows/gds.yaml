@@ -123,7 +123,7 @@ jobs:
           pdk: ${{ steps.pins.outputs.PDK_NAME }}
 
       - name: Dump flattened macro instance names
-        if: always()
+        if: false
         run: |
           set -euo pipefail
           echo "=== c061618g2 instances in synthesis output ==="

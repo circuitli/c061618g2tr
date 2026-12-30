@@ -39,21 +39,26 @@
         "gds": [ "dir::../macros/gds/c061618g2.gds" ],
         "lef": [ "dir::../macros/lef/c061618g2.lef" ],
         "nl": [ "dir::../macros/pnl/c061618g2.pnl.v" ],
+        "lib": {
+          "min*": [ "dir::../macros/lib/c061618g2.lib" ],
+          "nom": [ "dir::../macros/lib/c061618g2.lib" ],
+          "max": [ "dir::../macros/lib/c061618g2.lib" ]
+        },
         "spef": {
           "min*": [ "dir::../macros/spef/c061618g2.nom.spef" ],
           "nom": [ "dir::../macros/spef/c061618g2.nom.spef" ],
           "max": [ "dir::../macros/spef/c061618g2.nom.spef" ]
         },
         "instances": {
-          "actual_design.u_c061618g2_1": {
+          "u_c061618g2_1": {
             "location": [ "expr::($macro_x)", "expr::($macro_y)" ],
             "orientation": "N"
           },
-          "actual_design.u_c061618g2_2": {
+          "u_c061618g2_2": {
             "location": [ "expr::($macro_x)", "expr::($macro_y - $macro_height)" ],
             "orientation": "N"
           },
-          "actual_design.u_c061618g2_3": {
+          "u_c061618g2_3": {
             "location": [ "expr::($macro_x)", "expr::($macro_y - (2.0 * $macro_height))" ],
             "orientation": "N"
           }
@@ -63,9 +68,9 @@
     "RT_MAX_LAYER": "Metal4",
     "PDN_HORIZONTAL_LAYER": "Metal5",
     "PDN_MACRO_CONNECTIONS": [
-      "actual_design.u_c061618g2_1 VPWR VGND VPWR VGND",
-      "actual_design.u_c061618g2_2 VPWR VGND VPWR VGND",
-      "actual_design.u_c061618g2_3 VPWR VGND VPWR VGND"
+      "u_c061618g2_1 VPWR VGND VPWR VGND",
+      "u_c061618g2_2 VPWR VGND VPWR VGND",
+      "u_c061618g2_3 VPWR VGND VPWR VGND"
     ],
 
     "PDN_HWIDTH": 0.96,
@@ -114,21 +119,26 @@
         "gds": [ "dir::../macros/gds/c061618g2.gds" ],
         "lef": [ "dir::../macros/lef/c061618g2.lef" ],
         "nl": [ "dir::../macros/pnl/c061618g2.pnl.v" ],
+        "lib": {
+          "min*": [ "dir::../macros/lib/c061618g2.lib" ],
+          "nom": [ "dir::../macros/lib/c061618g2.lib" ],
+          "max": [ "dir::../macros/lib/c061618g2.lib" ]
+        },
         "spef": {
           "min*": [ "dir::../macros/spef/c061618g2.nom.spef" ],
           "nom": [ "dir::../macros/spef/c061618g2.nom.spef" ],
           "max": [ "dir::../macros/spef/c061618g2.nom.spef" ]
         },
         "instances": {
-          "actual_design.u_c061618g2_1": {
+          "u_c061618g2_1": {
             "location": [ "expr::($macro_x)", "expr::($macro_y)" ],
             "orientation": "N"
           },
-          "actual_design.u_c061618g2_2": {
+          "u_c061618g2_2": {
             "location": [ "expr::($macro_x)", "expr::($macro_y - $macro_height)" ],
             "orientation": "N"
           },
-          "actual_design.u_c061618g2_3": {
+          "u_c061618g2_3": {
             "location": [ "expr::($macro_x)", "expr::($macro_y - (2.0 * $macro_height))" ],
             "orientation": "N"
           }
@@ -137,9 +147,9 @@
     },
     "RT_MAX_LAYER": "Metal4",
     "PDN_MACRO_CONNECTIONS": [
-      "actual_design.u_c061618g2_1 VPWR VGND VPWR VGND",
-      "actual_design.u_c061618g2_2 VPWR VGND VPWR VGND",
-      "actual_design.u_c061618g2_3 VPWR VGND VPWR VGND"
+      "u_c061618g2_1 VPWR VGND VPWR VGND",
+      "u_c061618g2_2 VPWR VGND VPWR VGND",
+      "u_c061618g2_3 VPWR VGND VPWR VGND"
     ],
     "_PDN_CORE_RING": true,
 
