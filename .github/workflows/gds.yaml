@@ -126,6 +126,8 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
+          echo "=== Macro tree ==="
+          find macros -type f | sort
           echo "=== files mentioning u_c061618g2 ==="
           grep -rl 'u_c061618g2' runs/ 2>/dev/null | head -n 20 || true
           echo "=== all name variants ==="
@@ -141,8 +143,6 @@ jobs:
           gh api "repos/librelane/librelane/git/trees/3.1.0?recursive=1" --jq '.tree[].path' | grep -i 'config'
           gh api "repos/librelane/librelane/contents/librelane/config.py?ref=3.1.0" --jq .content | base64 -d > /tmp/ll_config.py
           grep -n -B3 -A15 'spef' /tmp/ll_config.py
-          echo "=== Macro tree ==="
-          find macros -type f | sort
           echo "=== Resolved ==="
           grep -A30 '"MACROS"' runs/wokwi/resolved.json
           echo "=== Macro log ==="
