@@ -21,7 +21,7 @@
 
   "FALLBACK_SDC": "src/mmu_constraints.sdc",
 
-  "PDN_CFG": "dir::pdn_cfg.tcl",
+  "_PDN_CFG": "dir::pdn_cfg.tcl",
 
   "VDD_NETS": [ "VPWR" ],
   "GND_NETS": [ "VGND" ],
