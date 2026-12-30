@@ -43,6 +43,7 @@ module c061618g2tr (
   , input  wire VPWR,   // power, tied by wrapper/flow; unused in sim
     input  wire VGND    // ground, tied by wrapper/flow; unused in sim
 );
+    //wire VPWR, VGND;  // claimed by global connections + PDN at hardening
 
     wire [7:0] uo_out1, uo_out2, uo_out3;   // Dedicated hardware outputs
     wire [7:0] uio_out1, uio_out2, uio_out3;  // Bidirectional bus output network
@@ -53,41 +54,26 @@ module c061618g2tr (
     // =========================================================================
     (* dont_touch = "yes" *) 
     c061618g2 u_c061618g2_1 (
-        .clk     (clk),
-        .rst_n   (rst_n),
-        .ui_in   (ui_in),
+        .*, 
         .uo_out  (uo_out1),
-        .uio_in  (uio_in),
         .uio_out (uio_out1),
-        .uio_oe  (uio_oe1),
-        .ena     (ena)
-      , .VPWR(VPWR), .VGND(VGND)
+        .uio_oe  (uio_oe1)
     );
 
     (* dont_touch = "yes" *) 
     c061618g2 u_c061618g2_2 (
-        .clk     (clk),
-        .rst_n   (rst_n),
-        .ui_in   (ui_in),
+        .*, 
         .uo_out  (uo_out2),
-        .uio_in  (uio_in),
         .uio_out (uio_out2),
-        .uio_oe  (uio_oe2),
-        .ena     (ena)
-      , .VPWR(VPWR), .VGND(VGND)
+        .uio_oe  (uio_oe2)
     );
 
     (* dont_touch = "yes" *) 
     c061618g2 u_c061618g2_3 (
-        .clk     (clk),
-        .rst_n   (rst_n),
-        .ui_in   (ui_in),
+        .*, 
         .uo_out  (uo_out3),
-        .uio_in  (uio_in),
         .uio_out (uio_out3),
-        .uio_oe  (uio_oe3),
-        .ena     (ena)
-      , .VPWR(VPWR), .VGND(VGND)
+        .uio_oe  (uio_oe3)
     );
 
     // =========================================================================
