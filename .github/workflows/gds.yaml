@@ -122,6 +122,17 @@ jobs:
         with:
           pdk: ${{ steps.pins.outputs.PDK_NAME }}
 
+      - name: Dump flattened macro instance names
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "=== c061618g2 instances in synthesis output ==="
+          grep -rhoE '^\s*c061618g2\s+[A-Za-z0-9_.]+' \
+            runs/wokwi/*synth*/*.v 2>/dev/null | sort -u || true
+          echo "=== fallback: any c061618g2 instantiation anywhere in the run tree ==="
+          grep -rhoE 'c061618g2\s+[A-Za-z0-9_.]+' \
+            runs/wokwi --include='*.v' 2>/dev/null | sort -u | head -n 30 || true
+
   pdk-drift-check:
     needs: gds
     runs-on: ubuntu-24.04
