@@ -139,6 +139,8 @@ module tt_um_c061618g2tr_bypass (
     input  wire [0:0] ena,      // Tiny Tapeout macro block enable signal
     input  wire [0:0] clk,      // System clock injected for wrapper compliance
     input  wire [0:0] rst_n     // Active-low system reset
+  , input  wire VPWR,   // power, tied by wrapper/flow; unused in sim
+    input  wire VGND    // ground, tied by wrapper/flow; unused in sim
 );
     // =========================================================================
     // 2. CORE HIERARCHICAL INSTANTIATION
@@ -153,6 +155,7 @@ module tt_um_c061618g2tr_bypass (
         .uio_out (uio_out),
         .uio_oe  (uio_oe),
         .ena     (ena)
+      , .VPWR(VPWR), .VGND(VGND)
     );
 endmodule
 
