@@ -166,7 +166,7 @@ jobs:
             exit $make_exit_code
           fi
 
-          grep -A6 'PIN ' macros/lef/*.lef | grep -E 'PIN|USE'
+          #grep -A6 'PIN ' macros/lef/*.lef | grep -E 'PIN|USE'
 
           make ensure
           echo "🎉 Macro compilation passed validation checks completely!"
