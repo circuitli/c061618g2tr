@@ -26,6 +26,12 @@
   "VDD_NETS": [ "VPWR" ],
   "GND_NETS": [ "VGND" ],
 
+  "//": "SYNTH_FLAT_TOP - global flattening to preserve submodule boundaries for physical macro bounding and hierarchical power grid connection",
+  "SYNTH_FLAT_TOP": true,
+
+  "//": "SYNTH_HIERARCHY_MODE - Flattening unrolls vector arrays and module contexts into standalone primitives, removing illegal indexing brackets from the post-synthesis netlist ports for Workcraft compatibility",
+  "_SYNTH_HIERARCHY_MODE": "keep",
+
   "// -------------------------------------------------------------------------": "",
   "// STRICT PROCESS-SPECIFIC OVERRIDES ONLY": "",
   "// -------------------------------------------------------------------------": "",
@@ -118,7 +124,8 @@
       "c061618g2": {
         "gds": [ "dir::../macros/gds/c061618g2.gds" ],
         "lef": [ "dir::../macros/lef/c061618g2.lef" ],
-        "nl": [ "dir::../macros/pnl/c061618g2.pnl.v" ],
+        "nl": [ "dir::../macros/nl/c061618g2.nl.v" ],
+        "pnl": [ "dir::../macros/pnl/c061618g2.pnl.v" ],
         "lib": {
           "nom_typ_1p20V_25C": [ "dir::../macros/lib/c061618g2__nom_typ_1p20V_25C.lib" ]
         },
@@ -235,14 +242,8 @@
   "//": "SYNTH_FLATTEN - Disable global flattening to preserve submodule boundaries for physical macro bounding and hierarchical power grid connection",
   "_SYNTH_FLATTEN": true,
 
-  "//": "SYNTH_FLAT_TOP - global flattening to preserve submodule boundaries for physical macro bounding and hierarchical power grid connection",
-  "SYNTH_FLAT_TOP": true,
-
   "//": "SYNTH_HIERARCHICAL - Force hierarchical synthesis to retain structural instance blocks so OpenROAD placement engines can identify the fence constraint target",
   "_SYNTH_HIERARCHICAL": true,
-
-  "//": "SYNTH_HIERARCHY_MODE - Flattening unrolls vector arrays and module contexts into standalone primitives, removing illegal indexing brackets from the post-synthesis netlist ports for Workcraft compatibility",
-  "_SYNTH_HIERARCHY_MODE": "keep",
 
   "//": "SYNTH_WRITE_NOATTR - Stripping compiler attributes removes internal Yosys properties, which cleans up backslash-escaped structural node names that crash the Workcraft token engine",
   "_SYNTH_WRITE_NOATTR": false,
