@@ -136,6 +136,8 @@ jobs:
           grep -hE '^\s*- .*u_c061618g2' runs/ --include='*.def' -r 2>/dev/null | head -n 10 || true
           echo "=== Which file holds which ==="
           grep -oE '[A-Za-z0-9_.]*u_c061618g2_[0-9]+' runs/wokwi/06-yosys-synthesis/tt_um_c061618g2tr_bypass.nl.v | sort -u
+          echo "=== Macro log ==="
+          cat runs/wokwi/11-openroad-checkmacroinstances/openroad-checkmacroinstances.log
 
   pdk-drift-check:
     needs: gds
