@@ -119,16 +119,8 @@
         "gds": [ "dir::../macros/gds/c061618g2.gds" ],
         "lef": [ "dir::../macros/lef/c061618g2.lef" ],
         "nl": [ "dir::../macros/pnl/c061618g2.pnl.v" ],
-        "lib": {
-          "min*": [ "dir::../macros/lib/c061618g2.lib" ],
-          "nom": [ "dir::../macros/lib/c061618g2.lib" ],
-          "max": [ "dir::../macros/lib/c061618g2.lib" ]
-        },
-        "spef": {
-          "min*": [ "dir::../macros/spef/c061618g2.nom.spef" ],
-          "nom": [ "dir::../macros/spef/c061618g2.nom.spef" ],
-          "max": [ "dir::../macros/spef/c061618g2.nom.spef" ]
-        },
+        "lib": { "nom_typ_1p20V_25C": [ "dir::../macros/lib/c061618g2.lib" ] },
+        "spef": { "nom_typ_1p20V_25C": [ "dir::../macros/spef/c061618g2.nom.spef" ] },
         "instances": {
           "u_c061618g2_1": {
             "location": [ "expr::($macro_x)", "expr::($macro_y)" ],
