@@ -143,7 +143,7 @@ jobs:
           echo "=== Schema ==="
           # find where MACROS/lib/spef are defined in the 3.1.0 source
           gh api "repos/librelane/librelane/tags" --jq '.[].name' | head -n 10
-          gh api "repos/librelane/librelane/contents/librelane/config/config.py?ref=3.1.0" --jq .content | base64 -d > /tmp/ll_config.py
+          gh api "repos/librelane/librelane/contents/librelane/config/config.py?ref=3.1.0" -H "Accept: application/vnd.github.raw" > /tmp/ll_config.py
           grep -n -B5 -A20 'spef' /tmp/ll_config.py
           echo "=== Resolved ==="
           grep -A30 '"MACROS"' runs/wokwi/resolved.json
