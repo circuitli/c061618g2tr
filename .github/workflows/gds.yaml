@@ -124,8 +124,6 @@ jobs:
 
       - name: Grep macro instance names in run tree
         if: always()
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           echo "=== Macro tree ==="
@@ -140,15 +138,21 @@ jobs:
           grep -hE '^\s*- .*u_c061618g2' runs/ --include='*.def' -r 2>/dev/null | head -n 10 || true
           echo "=== Which file holds which ==="
           grep -oE '[A-Za-z0-9_.]*u_c061618g2_[0-9]+' runs/wokwi/06-yosys-synthesis/tt_um_c061618g2tr_bypass.nl.v | sort -u
-          echo "=== Schema ==="
-          # find where MACROS/lib/spef are defined in the 3.1.0 source
-          gh api "repos/librelane/librelane/tags" --jq '.[].name' | head -n 10
-          gh api "repos/librelane/librelane/contents/librelane/config/config.py?ref=3.1.0" -H "Accept: application/vnd.github.raw" > /tmp/ll_config.py
-          grep -n -B5 -A20 'spef' /tmp/ll_config.py
           echo "=== Resolved ==="
           grep -A30 '"MACROS"' runs/wokwi/resolved.json
           echo "=== Macro log ==="
           cat runs/wokwi/11-openroad-checkmacroinstances/openroad-checkmacroinstances.log
+
+      - name: Fetch LibreLane config schema
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # find where MACROS/lib/spef are defined in the 3.1.0 source
+          gh api "repos/librelane/librelane/contents/librelane/config/config.py?ref=3.1.0" \
+            -H "Accept: application/vnd.github.raw" > /tmp/ll_config.py
+          echo "=== Schema ==="
+          grep -n -B5 -A20 'spef' /tmp/ll_config.py
 
   pdk-drift-check:
     needs: gds
