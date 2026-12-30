@@ -133,6 +133,18 @@ jobs:
           grep -rhoE 'c061618g2\s+[A-Za-z0-9_.]+' \
             runs/wokwi --include='*.v' 2>/dev/null | sort -u | head -n 30 || true
 
+      - name: Dump ODB macro instance names
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "=== instances referencing c061618g2 in the ODB ==="
+          grep -rhoE '[A-Za-z0-9_.]*u_c061618g2_[0-9]+' \
+            runs/wokwi/*odb*/*.odb 2>/dev/null | sort -u | head -n 20 || true
+          echo "=== any .odb files present ==="
+          find runs/wokwi -name '*.odb' -printf '%p %s\n' 2>/dev/null | head -n 20 || true
+          echo "=== netlist the flow loaded (read_verilog lines in odb logs) ==="
+          grep -rh 'read_verilog\|read_lef' runs/wokwi/*odb*/*.log 2>/dev/null | head -n 20 || true
+
   pdk-drift-check:
     needs: gds
     runs-on: ubuntu-24.04
