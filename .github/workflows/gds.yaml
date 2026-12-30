@@ -142,6 +142,8 @@ jobs:
           grep -A30 '"MACROS"' runs/wokwi/resolved.json
           echo "=== PNL ==="
           grep -nE '\\\\actual_design|actual_design\.u_' macros/pnl/c061618g2.pnl.v | head
+          echo "=== Top ==="
+          grep -B1 'u_c061618g2_1' runs/wokwi/06-yosys-synthesis/tt_um_c061618g2tr_bypass.nl.v
           echo "=== Macro log ==="
           cat runs/wokwi/11-openroad-checkmacroinstances/openroad-checkmacroinstances.log
 
