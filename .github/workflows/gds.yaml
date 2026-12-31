@@ -276,6 +276,14 @@ jobs:
           gh api "repos/librelane/librelane/contents/docs/source/usage/using_macros.md?ref=3.1.0" \
             -H "Accept: application/vnd.github.raw" | grep -n -iE 'MACRO_|views|spef|pnl|lib|gds|lef' | head -n 40 || true
 
+          echo "=== view selection knobs in LibreLane 3.1 ==="
+          gh api "repos/librelane/librelane/contents/docs/source/usage/using_macros.md?ref=3.1.0" \
+            -H "Accept: application/vnd.github.raw" | grep -n -B3 -A10 -iE 'view|nl|pnl|USE_POWER_PINS' | head -n 80 || true
+
+          gh api "repos/librelane/librelane/contents/librelane/steps/__init__.py?ref=3.1.0" \
+            -H "Accept: application/vnd.github.raw" > /tmp/ll_steps.py || true
+          grep -n -iE 'macro.*view|view.*macro|\.nl\b|\.pnl\b|USE_POWER_PINS' /tmp/ll_steps.py | head -n 40 || true
+
   pdk-drift-check:
     needs: gds
     runs-on: ubuntu-24.04
