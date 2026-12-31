@@ -206,6 +206,9 @@ jobs:
             echo "::notice::No error.log under runs/"
           fi
           echo "=== verilator lint log ==="
+          cat runs/wokwi/01-verilator-lint/config.json | grep -iE 'nl|pnl|verilog|read'
+          grep -n 'VGND\|VPWR' macros/pnl/c061618g2.pnl.v | head -n 10
+          sed -n '/^module/,/);/p' macros/pnl/c061618g2.pnl.v || true
           VLINT=$(find runs -type f -name 'verilator-lint.log' 2>/dev/null | head -n 1 || true)
           if [ -n "$VLINT" ]; then
             grep -n -A3 -iE 'error|warning' "$VLINT" | head -n 60 || true
