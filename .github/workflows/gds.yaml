@@ -283,6 +283,10 @@ jobs:
           echo "=== steps/__init__.py view refs ==="
           grep -n -iE 'macro.*view|view.*macro|\.nl\b|\.pnl\b|USE_POWER_PINS' /tmp/ll_steps.py | head -n 40 || true
 
+          gh api "repos/librelane/librelane/contents/docs/source/usage/using_macros.md?ref=3.1.0" \
+            -H "Accept: application/vnd.github.raw" > /tmp/using_macros.md || true
+          grep -n -B3 -A10 -iE 'PDN|power|strap' /tmp/using_macros.md | head -n 60 || true
+
   pdk-drift-check:
     needs: gds
     runs-on: ubuntu-24.04
