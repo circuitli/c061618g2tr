@@ -129,32 +129,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "=== Config ==="
-          gh api "repos/TinyTapeout/tt-gds-action/contents/action.yml?ref=ttihp27a" \
-            -H "Accept: application/vnd.github.raw" > /tmp/ttga.yml || true
-          grep -n -iE 'config|json|MACROS|macros' /tmp/ttga.yml | head -n 30 || true
-
-          echo "=== tt_tool location ==="
-          find . -name 'tt_tool.py' -not -path './.git/*' 2>/dev/null || true
-          ls tt/ 2>/dev/null || echo "::warning::No tt/ dir in this checkout — the action materializes it only inside tt-gds-action runs"
-
-          echo "=== upstream view discovery (tt-support-tools main) ==="
-          gh api "repos/TinyTapeout/tt-support-tools/contents/tt_tool.py?ref=main" \
-            -H "Accept: application/vnd.github.raw" > /tmp/tt_tool.py 2>/dev/null || true
-          if [ -s /tmp/tt_tool.py ]; then
-            grep -n -B3 -A10 -E '"vh"|\bvh\b|pnl' /tmp/tt_tool.py | head -n 60 || true
-          else
-            echo "::warning::tt_tool.py not at that path upstream — search the tree:"
-            gh api "repos/TinyTapeout/tt-support-tools/git/trees/main?recursive=1" \
-              --jq '.tree[].path' 2>/dev/null | grep -iE 'tt_tool|config' | head -n 20 || true
-          fi
-
           echo "=== Macro tree ==="
           find macros -type f 2>/dev/null | sort || true
 
           echo "=== files mentioning u_c061618g2 ==="
           grep -rl 'u_c061618g2' runs/ 2>/dev/null | head -n 20 || true
-          grep -rhoE '[A-Za-z0-9_.]*u_c061618g2g?_[0-9]+' $(grep -rl 'u_c061618g2' runs/ 2>/dev/null) 2>/dev/null | sort -u || true
+          grep -rhoE '[A-Za-z0-9_.]*u_c061618g2_[0-9]+' $(grep -rl 'u_c061618g2' runs/ 2>/dev/null) 2>/dev/null | sort -u || true
 
           echo "=== instance lines in any DEF ==="
           grep -hE '^[[:space:]]*- .*u_c061618g2' runs/ --include='*.def' -r 2>/dev/null | head -n 10 || true
@@ -176,9 +156,8 @@ jobs:
 
           echo "=== Macro nl power pins ==="
           if [ -f macros/nl/c061618g2.nl.v ]; then
-            sed -n '/^module/,/);/p' macros/nl/c061618g2.nl.v > /tmp/nl_header.txt || true
-            head -n 40 /tmp/nl_header.txt || true
-            grep -n 'VGND\|VPWR' macros/nl/c061618g2.nl.v || echo "(no VGND/VPWR lines)"
+            sed -n '1,15p' macros/nl/c061618g2.nl.v || true
+            grep -n 'inout' macros/nl/c061618g2.nl.v || echo "NO INOUT DECLARATIONS"
           else
             echo "::warning::macros/nl/c061618g2.nl.v not present"
           fi
@@ -188,9 +167,6 @@ jobs:
           if [ -n "$PNL" ]; then
             grep -n 'VGND\|VPWR' "$PNL" > /tmp/pnl_pins.txt || true
             head -n 10 /tmp/pnl_pins.txt || true
-            echo "=== pnl.v module header ==="
-            sed -n '/^module/,/);/p' "$PNL" > /tmp/pnl_header.txt || true
-            head -n 40 /tmp/pnl_header.txt || true
           else
             echo "::warning::No .pnl.v in macros/"
           fi
@@ -214,33 +190,12 @@ jobs:
             echo "::warning::No yosys-synthesis.log anywhere under runs/"
           fi
 
-          echo "=== Flatten (synthesis log) ==="
-          if [ -n "$LOG" ]; then
-            grep -n 'flatten\|autoname\|rename' "$LOG" || true
-          fi
-
-          echo "=== synth script (config.json of synth step) ==="
-          SYNTH_CFG=$(find runs -path '*yosys-synthesis*' -name 'config.json' 2>/dev/null | head -n 1 || true)
-          if [ -n "$SYNTH_CFG" ]; then
-            sed -n '1,80p' "$SYNTH_CFG"
-          else
-            echo "::warning::No yosys-synthesis config.json under runs/"
-          fi
-
           echo "=== error.log ==="
           ERRLOG=$(find runs -name 'error.log' 2>/dev/null | head -n 1 || true)
           if [ -n "$ERRLOG" ]; then
             cat "$ERRLOG"
           else
             echo "::notice::No error.log under runs/"
-          fi
-
-          echo "=== lint config read list ==="
-          VLINT_CFG=$(find runs -type f -name 'config.json' -path '*verilator-lint*' 2>/dev/null | head -n 1 || true)
-          if [ -n "$VLINT_CFG" ]; then
-            grep -iE 'nl|pnl|vh|verilog|read' "$VLINT_CFG" || true
-          else
-            echo "::warning::No verilator-lint config.json under runs/"
           fi
 
           echo "=== verilator lint log ==="
@@ -252,46 +207,32 @@ jobs:
             echo "::warning::No verilator-lint.log under runs/"
           fi
 
-          echo "=== linterrors dir ==="
-          LE_DIR=$(find runs -type d -name 'checker-linterrors' 2>/dev/null | head -n 1 || true)
-          if [ -n "$LE_DIR" ]; then
-            find "$LE_DIR" -type f | sort
-            for f in $(find "$LE_DIR" -type f -name '*.log' 2>/dev/null || true); do
-              echo "--- $f ---"; tail -n 60 "$f"
-            done
-          else
-            echo "::warning::No checker-linterrors dir under runs/"
-          fi
-
           echo "=== lint config views (this run) ==="
           LE_CFG=$(find runs -type f -name 'config.json' -path '*verilator-lint*' 2>/dev/null | head -n 1 || true)
-          [ -n "$LE_CFG" ] && grep -nE '"(vh|nl|pnl)"' "$LE_CFG" || echo "::warning::no lint config"
+          if [ -n "$LE_CFG" ]; then
+            grep -nE '"(vh|nl|pnl)"' "$LE_CFG" || echo "(no vh/nl/pnl keys in lint config)"
+          else
+            echo "::warning::No verilator-lint config.json under runs/"
+          fi
 
           echo "=== project.v power hookup ==="
-          sed -n '40,90p' src/project.v
-          echo "=== actual_design module declaration ==="
-          grep -rn -A15 'module actual_design' src/ | head -n 30
+          if [ -f src/project.v ]; then
+            sed -n '40,90p' src/project.v || true
+          else
+            echo "::warning::src/project.v not present"
+          fi
 
           echo "=== macro vh view ==="
           VH=$(find macros -name '*.vh' 2>/dev/null | head -n 1 || true)
           if [ -n "$VH" ]; then
-            echo "--- $VH (full) ---"
             cat "$VH"
             if grep -qE '^[[:space:]]*(input|output|inout)[[:space:]]' "$VH"; then
-              echo "✅ .vh contains port direction declarations"
+              echo "OK: .vh contains port direction declarations"
             else
-              echo "::error::.vh has NO port direction declarations — Verilator will treat all ports as inputs (ASSIGNIN regression)"
+              echo "::error::.vh has NO port direction declarations"
             fi
           else
-            echo "::warning::No .vh in macros/ — this run consumed an artifact built before the vh extraction"
-          fi
-
-          echo "=== resolved macro views in lint step ==="
-          LE_CFG=$(find runs -type f -name 'config.json' -path '*linterrors*' 2>/dev/null | head -n 1 || true)
-          if [ -n "$LE_CFG" ]; then
-            grep -nE '"(vh|nl|pnl)"' "$LE_CFG" || echo "(no vh/nl/pnl keys in lint config)"
-          else
-            echo "::warning::No linterrors config.json under runs/"
+            echo "::warning::No .vh in macros/"
           fi
 
           echo "=== Artifact freshness: which macros run fed this flow ==="
@@ -300,18 +241,9 @@ jobs:
           echo "Latest successful macros run: ${LAST_MACROS:-none}"
           if [ -n "$LAST_MACROS" ]; then
             RUN_ID=$(echo "$LAST_MACROS" | cut -d' ' -f1)
-            echo "--- vh files inside that run's precompiled-macros artifact ---"
             gh run download "$RUN_ID" --name precompiled-macros --dir /tmp/macros_check 2>/dev/null \
               && { find /tmp/macros_check -name '*.vh' | sort || echo "(no .vh in the artifact)"; } \
               || echo "::warning::Could not download precompiled-macros from run $RUN_ID"
-          fi
-
-          echo "=== checkmacroinstances log tail ==="
-          CMI_LOG=$(find runs -type f -name '*checkmacroinstances*.log' 2>/dev/null | head -n 1 || true)
-          if [ -n "$CMI_LOG" ]; then
-            tail -n 60 "$CMI_LOG"
-          else
-            echo "::warning::No checkmacroinstances log under runs/"
           fi
 
           echo "=== dotted-name source files ==="
