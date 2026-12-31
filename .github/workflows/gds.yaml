@@ -242,6 +242,28 @@ jobs:
             echo "::warning::No checker-linterrors dir under runs/"
           fi
 
+          echo "=== macro vh view ==="
+          VH=$(find macros -name '*.vh' 2>/dev/null | head -n 1 || true)
+          if [ -n "$VH" ]; then
+            echo "--- $VH (full) ---"
+            cat "$VH"
+            if grep -qE '^[[:space:]]*(input|output|inout)[[:space:]]' "$VH"; then
+              echo "✅ .vh contains port direction declarations"
+            else
+              echo "::error::.vh has NO port direction declarations — Verilator will treat all ports as inputs (ASSIGNIN regression)"
+            fi
+          else
+            echo "::warning::No .vh in macros/ — this run consumed an artifact built before the vh extraction"
+          fi
+
+          echo "=== resolved macro views in lint step ==="
+          LE_CFG=$(find runs -type f -name 'config.json' -path '*linterrors*' 2>/dev/null | head -n 1 || true)
+          if [ -n "$LE_CFG" ]; then
+            grep -nE '"(vh|nl|pnl)"' "$LE_CFG" || echo "(no vh/nl/pnl keys in lint config)"
+          else
+            echo "::warning::No linterrors config.json under runs/"
+          fi
+
           echo "=== checkmacroinstances log tail ==="
           CMI_LOG=$(find runs -type f -name '*checkmacroinstances*.log' 2>/dev/null | head -n 1 || true)
           if [ -n "$CMI_LOG" ]; then
@@ -260,7 +282,8 @@ jobs:
         run: |
           # find where MACROS/lib/spef are defined in the 3.1.0 source
           gh api "repos/librelane/librelane/git/trees/3.1.0?recursive=1" \
-            --jq '.tree[].path' | grep -iE 'macro|state' 
+            --jq '.tree[].path' > /tmp/ll_tree.txt || true
+          grep -iE 'macro|state' /tmp/ll_tree.txt || true
 
           gh api "repos/librelane/librelane/contents/librelane/state/design_format.py?ref=3.1.0" \
             -H "Accept: application/vnd.github.raw" > /tmp/ll_df.py || true
@@ -272,16 +295,18 @@ jobs:
           echo "=== state.py ==="
           grep -n -B3 -A15 'MACROS' /tmp/ll_state.py || true
 
-          echo "=== using_macros.md (canonical view keys) ==="
           gh api "repos/librelane/librelane/contents/docs/source/usage/using_macros.md?ref=3.1.0" \
-            -H "Accept: application/vnd.github.raw" | grep -n -iE 'MACRO_|views|spef|pnl|lib|gds|lef' | head -n 40 || true
+            -H "Accept: application/vnd.github.raw" > /tmp/using_macros.md || true
+
+          echo "=== using_macros.md (canonical view keys) ==="
+          grep -n -iE 'MACRO_|views|spef|pnl|lib|gds|lef' /tmp/using_macros.md | head -n 40 || true
 
           echo "=== view selection knobs in LibreLane 3.1 ==="
-          gh api "repos/librelane/librelane/contents/docs/source/usage/using_macros.md?ref=3.1.0" \
-            -H "Accept: application/vnd.github.raw" | grep -n -B3 -A10 -iE 'view|nl|pnl|USE_POWER_PINS' | head -n 80 || true
+          grep -n -B3 -A10 -iE 'view|nl|pnl|USE_POWER_PINS' /tmp/using_macros.md | head -n 80 || true
 
           gh api "repos/librelane/librelane/contents/librelane/steps/__init__.py?ref=3.1.0" \
             -H "Accept: application/vnd.github.raw" > /tmp/ll_steps.py || true
+          echo "=== steps/__init__.py view refs ==="
           grep -n -iE 'macro.*view|view.*macro|\.nl\b|\.pnl\b|USE_POWER_PINS' /tmp/ll_steps.py | head -n 40 || true
 
   pdk-drift-check:
