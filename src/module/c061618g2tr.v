@@ -40,11 +40,11 @@ module c061618g2tr (
     output wire  [7:0] uio_out,  // Bidirectional bus output network
     output wire  [7:0] uio_oe,   // Safe output enablement bus mapping
     input  wire        ena       // Tiny Tapeout macro environment block enable signal
-  //, input  wire VPWR,   // power, tied by wrapper/flow; unused in sim
-  //  input  wire VGND    // ground, tied by wrapper/flow; unused in sim
+  , input  wire VPWR,   // power, tied by wrapper/flow; unused in sim
+    input  wire VGND    // ground, tied by wrapper/flow; unused in sim
 );
     /* verilator lint_off UNDRIVEN */
-    wire VPWR, VGND;   // local only — undriven, flow-claimed
+    //wire VPWR, VGND;   // local only — undriven, flow-claimed
     /* verilator lint_on UNDRIVEN */
 
     wire [7:0] uo_out1, uo_out2, uo_out3;   // Dedicated hardware outputs
@@ -128,6 +128,8 @@ module tt_um_c061618g2tr_bypass (
     input  wire [0:0] clk,      // System clock injected for wrapper compliance
     input  wire [0:0] rst_n     // Active-low system reset
 );
+    wire VPWR, VGND;
+
     // =========================================================================
     // 2. CORE HIERARCHICAL INSTANTIATION
     // =========================================================================
