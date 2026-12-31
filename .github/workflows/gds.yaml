@@ -124,10 +124,12 @@ jobs:
 
       - name: Grep macro instance names in run tree
         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           echo "=== Macro tree ==="
-          find macros -type f | sort
+          find macros -type f 2>/dev/null | sort || true
 
           echo "=== files mentioning u_c061618g2 ==="
           grep -rl 'u_c061618g2' runs/ 2>/dev/null | head -n 20 || true
@@ -150,19 +152,24 @@ jobs:
           else
             echo "::warning::No .nl.v netlist found under runs/"
           fi
+
           echo "=== Macro nl power pins ==="
           if [ -f macros/nl/c061618g2.nl.v ]; then
-            sed -n '/^module/,/);/p' macros/nl/c061618g2.nl.v | head -n 40
+            sed -n '/^module/,/);/p' macros/nl/c061618g2.nl.v > /tmp/nl_header.txt || true
+            head -n 40 /tmp/nl_header.txt || true
             grep -n 'VGND\|VPWR' macros/nl/c061618g2.nl.v || echo "(no VGND/VPWR lines)"
           else
             echo "::warning::macros/nl/c061618g2.nl.v not present"
           fi
+
           echo "=== pnl.v power pins ==="
           PNL=$(find macros -name '*.pnl.v' 2>/dev/null | head -n 1 || true)
           if [ -n "$PNL" ]; then
-            grep -n 'VGND\|VPWR' "$PNL" | head -n 10 || echo "(no VGND/VPWR lines)"
+            grep -n 'VGND\|VPWR' "$PNL" > /tmp/pnl_pins.txt || true
+            head -n 10 /tmp/pnl_pins.txt || true
             echo "=== pnl.v module header ==="
-            sed -n '/^module/,/);/p' "$PNL" | head -n 40 || true
+            sed -n '/^module/,/);/p' "$PNL" > /tmp/pnl_header.txt || true
+            head -n 40 /tmp/pnl_header.txt || true
           else
             echo "::warning::No .pnl.v in macros/"
           fi
@@ -173,14 +180,6 @@ jobs:
             grep -A30 '"MACROS"' "$RESOLVED" || true
           else
             echo "::warning::No resolved.json under runs/"
-          fi
-
-          echo "=== PNL ==="
-          PNL=$(find macros -name '*.pnl.v' 2>/dev/null | head -n 1 || true)
-          if [ -n "$PNL" ]; then
-            grep -nE '\\\\actual_design|actual_design\.u_' "$PNL" | head -n 20 || true
-          else
-            echo "::warning::No .pnl.v in macros/"
           fi
 
           echo "=== Keep (RTL) ==="
@@ -218,7 +217,7 @@ jobs:
           echo "=== lint config read list ==="
           VLINT_CFG=$(find runs -type f -name 'config.json' -path '*verilator-lint*' 2>/dev/null | head -n 1 || true)
           if [ -n "$VLINT_CFG" ]; then
-            grep -iE 'nl|pnl|verilog|read' "$VLINT_CFG" || true
+            grep -iE 'nl|pnl|vh|verilog|read' "$VLINT_CFG" || true
           else
             echo "::warning::No verilator-lint config.json under runs/"
           fi
@@ -226,7 +225,8 @@ jobs:
           echo "=== verilator lint log ==="
           VLINT=$(find runs -type f -name 'verilator-lint.log' 2>/dev/null | head -n 1 || true)
           if [ -n "$VLINT" ]; then
-            grep -n -A3 -iE 'error|warning' "$VLINT" | head -n 60 || true
+            grep -n -A3 -iE 'error|warning' "$VLINT" > /tmp/vlint.txt || true
+            head -n 60 /tmp/vlint.txt || true
           else
             echo "::warning::No verilator-lint.log under runs/"
           fi
@@ -262,6 +262,18 @@ jobs:
             grep -nE '"(vh|nl|pnl)"' "$LE_CFG" || echo "(no vh/nl/pnl keys in lint config)"
           else
             echo "::warning::No linterrors config.json under runs/"
+          fi
+
+          echo "=== Artifact freshness: which macros run fed this flow ==="
+          LAST_MACROS=$(gh run list --workflow=macros.yaml --status=success --limit=1 \
+            --json databaseId,headSha -q '.[0] | "\(.databaseId) @ \(.headSha[0:8])"' 2>/dev/null || true)
+          echo "Latest successful macros run: ${LAST_MACROS:-none}"
+          if [ -n "$LAST_MACROS" ]; then
+            RUN_ID=$(echo "$LAST_MACROS" | cut -d' ' -f1)
+            echo "--- vh files inside that run's precompiled-macros artifact ---"
+            gh run download "$RUN_ID" --name precompiled-macros --dir /tmp/macros_check 2>/dev/null \
+              && { find /tmp/macros_check -name '*.vh' | sort || echo "(no .vh in the artifact)"; } \
+              || echo "::warning::Could not download precompiled-macros from run $RUN_ID"
           fi
 
           echo "=== checkmacroinstances log tail ==="
