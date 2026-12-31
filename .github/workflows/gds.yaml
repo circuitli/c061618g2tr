@@ -167,8 +167,8 @@ jobs:
           done
           if [ -n "$NETLIST" ]; then
             echo "=== Probing: $NETLIST ==="
-            grep -oE '[A-Za-z0-9_.]*u_c061618g2g?_[0-9]+' "$NETLIST" | sort -u || true
-            grep -n -B2 'u_c061618g2g_1\|u_c061618g2_1' "$NETLIST" || true
+            grep -oE '[A-Za-z0-9_.]*u_c061618g2_[0-9]+' "$NETLIST" | sort -u || true
+            grep -n -B2 'u_c061618g2_1' "$NETLIST" || true
             grep -n '^module' "$NETLIST" || true
           else
             echo "::warning::No .nl.v netlist found under runs/"
