@@ -154,7 +154,13 @@ jobs:
           echo "=== Keep ==="
           grep -n 'keep' src/module/c061618g2tr.v || true
           grep -n 'keep' src/*.v 2>/dev/null || true
-          grep -n 'read_verilog\|actual_design\|keep' runs/wokwi/06-yosys-synthesis/yosys-synthesis.log | head -n 40
+          LOG=$(find runs -type f -name 'yosys-synthesis.log' 2>/dev/null | head -n 1 || true)
+          if [ -n "$LOG" ]; then
+            echo "=== Keep (from $LOG) ==="
+            grep -nE 'Keep|\bkeep\b' "$LOG" || echo "(no keep lines)"
+          else
+            echo "::warning::No yosys-synthesis.log anywhere under runs/"
+          fi
           echo "=== Flatten ==="
           grep -n 'flatten\|autoname\|rename' runs/wokwi/06-yosys-synthesis/yosys-synthesis.log || true
           echo "=== synth script ==="
