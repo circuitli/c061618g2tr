@@ -137,9 +137,16 @@ jobs:
           echo "=== instance lines in any DEF ==="
           grep -hE '^\s*- .*u_c061618g2' runs/ --include='*.def' -r 2>/dev/null | head -n 10 || true
           echo "=== Which file holds which ==="
-          grep -oE '[A-Za-z0-9_.]*u_c061618g2_[0-9]+' runs/wokwi/06-yosys-synthesis/tt_um_c061618g2tr_bypass.nl.v | sort -u
-          grep -n -B2 'u_c061618g2_1' runs/wokwi/06-yosys-synthesis/tt_um_c061618g2tr_bypass.nl.v
-          grep -n '^module' runs/wokwi/06-yosys-synthesis/tt_um_c061618g2tr_bypass.nl.v
+          NETLIST=$(find runs -type f -name '*.nl.v' -printf '%s %p\n' 2>/dev/null \
+          | sort -rn | sed -n '1s/^[0-9]* //p' || true)
+          if [ -n "$NETLIST" ]; then
+            echo "=== Probing: $NETLIST ==="
+            grep -oE '[A-Za-z0-9_.]*u_c061618g2g?_[0-9]+' "$NETLIST" | sort -u || true
+            grep -n -B2 'u_c061618g2g_1\|u_c061618g2_1' "$NETLIST" || true
+            grep -n '^module' "$NETLIST" || true
+          else
+            echo "::warning::No .nl.v netlist found under runs/"
+          fi
           echo "=== Resolved ==="
           grep -A30 '"MACROS"' runs/wokwi/resolved.json
           echo "=== PNL ==="
