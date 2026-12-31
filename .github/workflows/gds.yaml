@@ -133,6 +133,8 @@ jobs:
           gh api "repos/TinyTapeout/tt-gds-action/contents/action.yml?ref=ttihp27a" \
             -H "Accept: application/vnd.github.raw" > /tmp/ttga.yml || true
           grep -n -iE 'config|json|MACROS|macros' /tmp/ttga.yml | head -n 30 || true
+          grep -rn 'MACROS\|pnl\|nl' deps/tt/tt_tool.py | head -n 30
+          grep -rln 'MACROS' deps/tt/*.py deps/tt/**/*.py 2>/dev/null
 
           echo "=== Macro tree ==="
           find macros -type f 2>/dev/null | sort || true
