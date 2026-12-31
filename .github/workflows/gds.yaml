@@ -137,8 +137,11 @@ jobs:
           grep -hE '^[[:space:]]*- .*u_c061618g2' runs/ --include='*.def' -r 2>/dev/null | head -n 10 || true
 
           echo "=== Which file holds which ==="
-          NETLIST=$(find runs -type f -name '*.nl.v' -printf '%s %p\n' 2>/dev/null \
-            | sort -rn | sed -n '1s/^[0-9]* //p' || true)
+          NETLIST=""
+          for f in $(find runs -type f -name '*.nl.v' 2>/dev/null || true); do
+            NETLIST="$f"
+            break
+          done
           if [ -n "$NETLIST" ]; then
             echo "=== Probing: $NETLIST ==="
             grep -oE '[A-Za-z0-9_.]*u_c061618g2g?_[0-9]+' "$NETLIST" | sort -u || true
@@ -147,7 +150,12 @@ jobs:
           else
             echo "::warning::No .nl.v netlist found under runs/"
           fi
-          grep -n 'VGND\|VPWR' macros/nl/c061618g2.nl.v
+          echo "=== Macro nl power pins ==="
+          if [ -f macros/nl/c061618g2.nl.v ]; then
+            grep -n 'VGND\|VPWR' macros/nl/c061618g2.nl.v || echo "(no VGND/VPWR lines)"
+          else
+            echo "::warning::macros/nl/c061618g2.nl.v not present"
+          fi
 
           echo "=== Resolved ==="
           RESOLVED=$(find runs -name 'resolved.json' 2>/dev/null | head -n 1 || true)
@@ -197,13 +205,23 @@ jobs:
             echo "::notice::No error.log under runs/"
           fi
           echo "=== verilator lint log ==="
-          grep -n -A3 -iE 'error|warning' runs/wokwi/01-verilator-lint/verilator-lint.log | head -n 60 || true
+          VLINT=$(find runs -type f -name 'verilator-lint.log' 2>/dev/null | head -n 1 || true)
+          if [ -n "$VLINT" ]; then
+            grep -n -A3 -iE 'error|warning' "$VLINT" | head -n 60 || true
+          else
+            echo "::warning::No verilator-lint.log under runs/"
+          fi
 
           echo "=== linterrors dir ==="
-          find runs/wokwi/03-checker-linterrors -type f | sort
-          for f in $(find runs/wokwi/03-checker-linterrors -type f -name '*.log' 2>/dev/null); do
-            echo "--- $f ---"; tail -n 60 "$f"
-          done
+          LE_DIR=$(find runs -type d -name 'checker-linterrors' 2>/dev/null | head -n 1 || true)
+          if [ -n "$LE_DIR" ]; then
+            find "$LE_DIR" -type f | sort
+            for f in $(find "$LE_DIR" -type f -name '*.log' 2>/dev/null || true); do
+              echo "--- $f ---"; tail -n 60 "$f"
+            done
+          else
+            echo "::warning::No checker-linterrors dir under runs/"
+          fi
 
           echo "=== checkmacroinstances log tail ==="
           CMI_LOG=$(find runs -type f -name '*checkmacroinstances*.log' 2>/dev/null | head -n 1 || true)
