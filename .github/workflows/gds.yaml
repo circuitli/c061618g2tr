@@ -150,7 +150,10 @@ jobs:
           # What Yosys actually read — check the synthesis log for the file list:
           grep -n 'read_verilog\|actual_design\|keep' runs/wokwi/06-yosys-synthesis/yosys-synthesis.log | head -n 40
           echo "=== Flatten ==="
-          grep -n 'flatten\|autoname\|rename' runs/wokwi/06-yosys-synthesis/yosys-synthesis.log
+          grep -n 'flatten\|autoname\|rename' runs/wokwi/06-yosys-synthesis/yosys-synthesis.log || true
+          echo "=== synth script ==="
+          sed -n '1,80p' runs/wokwi/06-yosys-synthesis/config.json || true
+          grep -rn 'flatten' runs/wokwi/06-yosys-synthesis/ --include='*.tcl' --include='*.ys' || true
           echo "=== error.log ==="
           cat runs/wokwi/error.log || true
           echo "=== checkmacroinstances log tail ==="
