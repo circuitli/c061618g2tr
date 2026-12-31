@@ -152,6 +152,7 @@ jobs:
           fi
           echo "=== Macro nl power pins ==="
           if [ -f macros/nl/c061618g2.nl.v ]; then
+            sed -n '/^module/,/);/p' macros/nl/c061618g2.nl.v | head -n 40
             grep -n 'VGND\|VPWR' macros/nl/c061618g2.nl.v || echo "(no VGND/VPWR lines)"
           else
             echo "::warning::macros/nl/c061618g2.nl.v not present"
