@@ -157,6 +157,15 @@ jobs:
           else
             echo "::warning::macros/nl/c061618g2.nl.v not present"
           fi
+          echo "=== pnl.v power pins ==="
+          PNL=$(find macros -name '*.pnl.v' 2>/dev/null | head -n 1 || true)
+          if [ -n "$PNL" ]; then
+            grep -n 'VGND\|VPWR' "$PNL" | head -n 10 || echo "(no VGND/VPWR lines)"
+            echo "=== pnl.v module header ==="
+            sed -n '/^module/,/);/p' "$PNL" | head -n 40 || true
+          else
+            echo "::warning::No .pnl.v in macros/"
+          fi
 
           echo "=== Resolved ==="
           RESOLVED=$(find runs -name 'resolved.json' 2>/dev/null | head -n 1 || true)
@@ -205,10 +214,16 @@ jobs:
           else
             echo "::notice::No error.log under runs/"
           fi
+
+          echo "=== lint config read list ==="
+          VLINT_CFG=$(find runs -type f -name 'config.json' -path '*verilator-lint*' 2>/dev/null | head -n 1 || true)
+          if [ -n "$VLINT_CFG" ]; then
+            grep -iE 'nl|pnl|verilog|read' "$VLINT_CFG" || true
+          else
+            echo "::warning::No verilator-lint config.json under runs/"
+          fi
+
           echo "=== verilator lint log ==="
-          cat runs/wokwi/01-verilator-lint/config.json | grep -iE 'nl|pnl|verilog|read'
-          grep -n 'VGND\|VPWR' macros/pnl/c061618g2.pnl.v | head -n 10
-          sed -n '/^module/,/);/p' macros/pnl/c061618g2.pnl.v || true
           VLINT=$(find runs -type f -name 'verilator-lint.log' 2>/dev/null | head -n 1 || true)
           if [ -n "$VLINT" ]; then
             grep -n -A3 -iE 'error|warning' "$VLINT" | head -n 60 || true
