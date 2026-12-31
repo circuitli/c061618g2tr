@@ -128,17 +128,17 @@ jobs:
           set -euo pipefail
           echo "=== Macro tree ==="
           find macros -type f | sort
+
           echo "=== files mentioning u_c061618g2 ==="
           grep -rl 'u_c061618g2' runs/ 2>/dev/null | head -n 20 || true
-          echo "=== all name variants ==="
-          grep -rhoE '[A-Za-z0-9_.]*u_c061618g2_[0-9]+' $(grep -rl 'u_c061618g2' runs/ 2>/dev/null) 2>/dev/null | sort -u || true
-          echo "=== netlists/logs loaded by ODB steps ==="
-          grep -rh 'read_verilog\|read_lef\|read_liberty' runs/ --include='*.log' 2>/dev/null | head -n 30 || true
+          grep -rhoE '[A-Za-z0-9_.]*u_c061618g2g?_[0-9]+' $(grep -rl 'u_c061618g2' runs/ 2>/dev/null) 2>/dev/null | sort -u || true
+
           echo "=== instance lines in any DEF ==="
-          grep -hE '^\s*- .*u_c061618g2' runs/ --include='*.def' -r 2>/dev/null | head -n 10 || true
+          grep -hE '^[[:space:]]*- .*u_c061618g2' runs/ --include='*.def' -r 2>/dev/null | head -n 10 || true
+
           echo "=== Which file holds which ==="
           NETLIST=$(find runs -type f -name '*.nl.v' -printf '%s %p\n' 2>/dev/null \
-          | sort -rn | sed -n '1s/^[0-9]* //p' || true)
+            | sort -rn | sed -n '1s/^[0-9]* //p' || true)
           if [ -n "$NETLIST" ]; then
             echo "=== Probing: $NETLIST ==="
             grep -oE '[A-Za-z0-9_.]*u_c061618g2g?_[0-9]+' "$NETLIST" | sort -u || true
@@ -147,31 +147,65 @@ jobs:
           else
             echo "::warning::No .nl.v netlist found under runs/"
           fi
+
           echo "=== Resolved ==="
-          grep -A30 '"MACROS"' runs/wokwi/resolved.json
+          RESOLVED=$(find runs -name 'resolved.json' 2>/dev/null | head -n 1 || true)
+          if [ -n "$RESOLVED" ]; then
+            grep -A30 '"MACROS"' "$RESOLVED" || true
+          else
+            echo "::warning::No resolved.json under runs/"
+          fi
+
           echo "=== PNL ==="
-          grep -nE '\\\\actual_design|actual_design\.u_' macros/pnl/c061618g2.pnl.v | head || true
-          echo "=== Keep ==="
-          grep -n 'keep' src/module/c061618g2tr.v || true
-          grep -n 'keep' src/*.v 2>/dev/null || true
+          PNL=$(find macros -name '*.pnl.v' 2>/dev/null | head -n 1 || true)
+          if [ -n "$PNL" ]; then
+            grep -nE '\\\\actual_design|actual_design\.u_' "$PNL" | head -n 20 || true
+          else
+            echo "::warning::No .pnl.v in macros/"
+          fi
+
+          echo "=== Keep (RTL) ==="
+          grep -n 'keep' src/*.v src/**/*.v 2>/dev/null || true
+
+          echo "=== Keep (synthesis log) ==="
           LOG=$(find runs -type f -name 'yosys-synthesis.log' 2>/dev/null | head -n 1 || true)
           if [ -n "$LOG" ]; then
-            echo "=== Keep (from $LOG) ==="
             grep -nE 'Keep|\bkeep\b' "$LOG" || echo "(no keep lines)"
           else
             echo "::warning::No yosys-synthesis.log anywhere under runs/"
           fi
-          echo "=== Flatten ==="
-          grep -n 'flatten\|autoname\|rename' runs/wokwi/06-yosys-synthesis/yosys-synthesis.log || true
-          echo "=== synth script ==="
-          sed -n '1,80p' runs/wokwi/06-yosys-synthesis/config.json || true
-          grep -rn 'flatten' runs/wokwi/06-yosys-synthesis/ --include='*.tcl' --include='*.ys' || true
+
+          echo "=== Flatten (synthesis log) ==="
+          if [ -n "$LOG" ]; then
+            grep -n 'flatten\|autoname\|rename' "$LOG" || true
+          fi
+
+          echo "=== synth script (config.json of synth step) ==="
+          SYNTH_CFG=$(find runs -path '*yosys-synthesis*' -name 'config.json' 2>/dev/null | head -n 1 || true)
+          if [ -n "$SYNTH_CFG" ]; then
+            sed -n '1,80p' "$SYNTH_CFG"
+          else
+            echo "::warning::No yosys-synthesis config.json under runs/"
+          fi
+
           echo "=== error.log ==="
-          cat runs/wokwi/error.log || true
+          ERRLOG=$(find runs -name 'error.log' 2>/dev/null | head -n 1 || true)
+          if [ -n "$ERRLOG" ]; then
+            cat "$ERRLOG"
+          else
+            echo "::notice::No error.log under runs/"
+          fi
+
           echo "=== checkmacroinstances log tail ==="
-          tail -n 60 runs/wokwi/11-openroad-checkmacroinstances/openroad-checkmacroinstances.log || true
+          CMI_LOG=$(find runs -type f -name '*checkmacroinstances*.log' 2>/dev/null | head -n 1 || true)
+          if [ -n "$CMI_LOG" ]; then
+            tail -n 60 "$CMI_LOG"
+          else
+            echo "::warning::No checkmacroinstances log under runs/"
+          fi
+
           echo "=== dotted-name source files ==="
-          grep -rl 'actual_design\.' runs/ macros/ || true
+          grep -rl 'actual_design\.' runs/ macros/ 2>/dev/null || true
 
       - name: Fetch LibreLane config schema
         if: always()
