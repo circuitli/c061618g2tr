@@ -133,8 +133,21 @@ jobs:
           gh api "repos/TinyTapeout/tt-gds-action/contents/action.yml?ref=ttihp27a" \
             -H "Accept: application/vnd.github.raw" > /tmp/ttga.yml || true
           grep -n -iE 'config|json|MACROS|macros' /tmp/ttga.yml | head -n 30 || true
-          grep -rn 'MACROS\|pnl\|nl' deps/tt/tt_tool.py | head -n 30
-          grep -rln 'MACROS' deps/tt/*.py deps/tt/**/*.py 2>/dev/null
+
+          echo "=== tt_tool location ==="
+          find . -name 'tt_tool.py' -not -path './.git/*' 2>/dev/null || true
+          ls tt/ 2>/dev/null || echo "::warning::No tt/ dir in this checkout — the action materializes it only inside tt-gds-action runs"
+
+          echo "=== upstream view discovery (tt-support-tools main) ==="
+          gh api "repos/TinyTapeout/tt-support-tools/contents/tt_tool.py?ref=main" \
+            -H "Accept: application/vnd.github.raw" > /tmp/tt_tool.py 2>/dev/null || true
+          if [ -s /tmp/tt_tool.py ]; then
+            grep -n -B3 -A10 -E '"vh"|\bvh\b|pnl' /tmp/tt_tool.py | head -n 60 || true
+          else
+            echo "::warning::tt_tool.py not at that path upstream — search the tree:"
+            gh api "repos/TinyTapeout/tt-support-tools/git/trees/main?recursive=1" \
+              --jq '.tree[].path' 2>/dev/null | grep -iE 'tt_tool|config' | head -n 20 || true
+          fi
 
           echo "=== Macro tree ==="
           find macros -type f 2>/dev/null | sort || true
