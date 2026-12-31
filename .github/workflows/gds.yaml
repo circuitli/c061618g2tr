@@ -144,6 +144,13 @@ jobs:
           grep -A30 '"MACROS"' runs/wokwi/resolved.json
           echo "=== PNL ==="
           grep -nE '\\\\actual_design|actual_design\.u_' macros/pnl/c061618g2.pnl.v | head || true
+          echo "=== Keep ==="
+          # What's in the repo the flow used:
+          grep -n 'keep' src/module/c061618g2tr.v src/*.v   # adjust paths
+          # What Yosys actually read — check the synthesis log for the file list:
+          grep -n 'read_verilog\|actual_design\|keep' runs/wokwi/06-yosys-synthesis/yosys-synthesis.log | head -n 40
+          echo "=== Flatten ==="
+          grep -n 'flatten\|autoname\|rename' runs/wokwi/06-yosys-synthesis/yosys-synthesis.log
           echo "=== error.log ==="
           cat runs/wokwi/error.log || true
           echo "=== checkmacroinstances log tail ==="
