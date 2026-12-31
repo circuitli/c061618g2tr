@@ -147,6 +147,7 @@ jobs:
           else
             echo "::warning::No .nl.v netlist found under runs/"
           fi
+          grep -n 'VGND\|VPWR' macros/nl/c061618g2.nl.v
 
           echo "=== Resolved ==="
           RESOLVED=$(find runs -name 'resolved.json' 2>/dev/null | head -n 1 || true)
