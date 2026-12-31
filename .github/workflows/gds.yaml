@@ -263,6 +263,15 @@ jobs:
             echo "::warning::No checker-linterrors dir under runs/"
           fi
 
+          echo "=== lint config views (this run) ==="
+          LE_CFG=$(find runs -type f -name 'config.json' -path '*verilator-lint*' 2>/dev/null | head -n 1 || true)
+          [ -n "$LE_CFG" ] && grep -nE '"(vh|nl|pnl)"' "$LE_CFG" || echo "::warning::no lint config"
+
+          echo "=== project.v power hookup ==="
+          sed -n '40,90p' src/project.v
+          echo "=== actual_design module declaration ==="
+          grep -rn -A15 'module actual_design' src/ | head -n 30
+
           echo "=== macro vh view ==="
           VH=$(find macros -name '*.vh' 2>/dev/null | head -n 1 || true)
           if [ -n "$VH" ]; then
