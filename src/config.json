@@ -44,16 +44,14 @@
       "c061618g2": {
         "gds": [ "dir::../macros/gds/c061618g2.gds" ],
         "lef": [ "dir::../macros/lef/c061618g2.lef" ],
-        "nl": [ "dir::../macros/pnl/c061618g2.pnl.v" ],
+        "vh": [ "dir::macros/vh/c061618g2.vh" ],
+        "nl": [ "dir::../macros/nl/c061618g2.nl.v" ],
+        "pnl": [ "dir::../macros/pnl/c061618g2.pnl.v" ],
         "lib": {
-          "min*": [ "dir::../macros/lib/c061618g2.lib" ],
-          "nom": [ "dir::../macros/lib/c061618g2.lib" ],
-          "max": [ "dir::../macros/lib/c061618g2.lib" ]
+          "nom_typ_1p20V_25C": [ "dir::../macros/lib/c061618g2__nom_typ_1p20V_25C.lib" ]
         },
         "spef": {
-          "min*": [ "dir::../macros/spef/c061618g2.nom.spef" ],
-          "nom": [ "dir::../macros/spef/c061618g2.nom.spef" ],
-          "max": [ "dir::../macros/spef/c061618g2.nom.spef" ]
+          "nom_typ_1p20V_25C": [ "dir::../macros/spef/c061618g2.nom.spef" ]
         },
         "instances": {
           "actual_design.u_c061618g2_1": {
@@ -124,6 +122,7 @@
       "c061618g2": {
         "gds": [ "dir::../macros/gds/c061618g2.gds" ],
         "lef": [ "dir::../macros/lef/c061618g2.lef" ],
+        "vh": [ "dir::macros/vh/c061618g2.vh" ],
         "nl": [ "dir::../macros/nl/c061618g2.nl.v" ],
         "pnl": [ "dir::../macros/pnl/c061618g2.pnl.v" ],
         "lib": {
