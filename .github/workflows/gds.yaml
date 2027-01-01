@@ -175,8 +175,23 @@ jobs:
           head -n 30 runs/wokwi/21-openroad-generatepdn/VPWR-grid-errors.rpt 2>/dev/null || true
           head -n 30 runs/wokwi/21-openroad-generatepdn/VGND-grid-errors.rpt 2>/dev/null || true
 
-          echo "=== .lef ==="
-          grep -n '^PIN ' macros/lef/c061618g2.lef | head -n 20
+          echo "=== macro LEF power pins ==="
+          LEF=$(find macros -name '*.lef' 2>/dev/null | head -n 1 || true)
+          if [ -n "$LEF" ]; then
+            grep -n '^PIN ' "$LEF" | head -n 20 || echo "(no PIN statements)"
+            echo "--- power pin details ---"
+            grep -n -A6 'PIN VPWR\|PIN VGND\|PIN VDD\|PIN VSS' "$LEF" | head -n 40 || true
+          else
+            echo "::warning::No .lef in macros/"
+          fi
+
+          echo "=== setpowerconnections log ==="
+          SPC_LOG=$(find runs -name 'odb-setpowerconnections.log' 2>/dev/null | head -n 1 || true)
+          if [ -n "$SPC_LOG" ]; then
+            cat "$SPC_LOG"
+          else
+            echo "::warning::No setpowerconnections log under runs/"
+          fi
 
           echo "=== Resolved ==="
           RESOLVED=$(find runs -name 'resolved.json' 2>/dev/null | head -n 1 || true)
