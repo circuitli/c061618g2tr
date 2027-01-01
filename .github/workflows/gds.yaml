@@ -171,6 +171,10 @@ jobs:
             echo "::warning::No .pnl.v in macros/"
           fi
 
+          echo "=== PDN grid errors ==="
+          head -n 30 runs/wokwi/21-openroad-generatepdn/VPWR-grid-errors.rpt 2>/dev/null || true
+          head -n 30 runs/wokwi/21-openroad-generatepdn/VGND-grid-errors.rpt 2>/dev/null || true
+
           echo "=== Resolved ==="
           RESOLVED=$(find runs -name 'resolved.json' 2>/dev/null | head -n 1 || true)
           if [ -n "$RESOLVED" ]; then
